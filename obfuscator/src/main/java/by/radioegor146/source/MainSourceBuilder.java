@@ -23,8 +23,12 @@ public class MainSourceBuilder {
     }
 
     public void registerDefine(String stringPooledClassName, String classFileName) {
+        // 第三参从 nullptr(bootstrap 加载器)改为 hidden_loader ——
+        // 即 loader 类的 ClassLoader(见 native_jvm_output.cpp 模板里的说明)。
+        // Forge 的 SecureModuleClassLoader 不向 bootstrap 委派,用 nullptr
+        // 定义出来的隐藏类它看不见。
         registerMethods.append(String.format(
-                "        env->DeleteLocalRef(env->DefineClass(%s, nullptr, native_jvm::data::__ngen_%s::get_class_data(), native_jvm::data::__ngen_%s::get_class_data_length()));\n",
+                "        env->DeleteLocalRef(env->DefineClass(%s, hidden_loader, native_jvm::data::__ngen_%s::get_class_data(), native_jvm::data::__ngen_%s::get_class_data_length()));\n",
                 stringPooledClassName,
                 classFileName,
                 classFileName
